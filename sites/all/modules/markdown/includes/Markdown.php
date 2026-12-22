@@ -1813,7 +1813,7 @@ class Markdown implements MarkdownInterface {
 	/**
 	 * String length function for detab. `_initDetab` will create a function to
 	 * handle UTF-8 if the default function does not exist.
-	 * @var string
+	 * @var callable
 	 */
 	protected $utf8_strlen = 'mb_strlen';
 
@@ -1870,9 +1870,11 @@ class Markdown implements MarkdownInterface {
 			return;
 		}
 
-		$this->utf8_strlen = create_function('$text', 'return preg_match_all(
-			"/[\\\\x00-\\\\xBF]|[\\\\xC0-\\\\xFF][\\\\x80-\\\\xBF]*/", 
-			$text, $m);');
+		$this->utf8_strlen = function ($text) {
+			return preg_match_all(
+				"/[\\x00-\\xBF]|[\\xC0-\\xFF][\\x80-\\xBF]*/",
+				$text, $m);
+		};
 	}
 
 	/**

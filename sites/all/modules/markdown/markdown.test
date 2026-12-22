@@ -1,0 +1,32 @@
+<?php
+
+/**
+ * @file
+ * Tests for the Markdown parser.
+ */
+
+require_once dirname(__FILE__) . '/includes/MarkdownExtra.inc.php';
+
+class MarkdownFallbackParser extends \Michelf\MarkdownExtra {
+  protected $utf8_strlen = 'markdown_missing_utf8_strlen';
+
+  public function detabText($text) {
+    return $this->detab($text);
+  }
+}
+
+class MarkdownDetabTestCase extends DrupalUnitTestCase {
+  public static function getInfo() {
+    return array(
+      'name' => 'Markdown UTF-8 detab',
+      'description' => 'Test detabbing without mb_strlen.',
+      'group' => 'Markdown',
+    );
+  }
+
+  public function testFallbackDetab() {
+    $parser = new MarkdownFallbackParser();
+    $this->assertIdentical($parser->detabText("é\tX\nabc\tY"), "é   X\nabc Y");
+    $this->assertIdentical($parser->transform("é\t**bold**"), "<p>é   <strong>bold</strong></p>\n");
+  }
+}
